@@ -124,6 +124,7 @@ if ( is_string( $contact_debug ) && '' !== $contact_debug ) {
 										</span>
 									</label>
 								</p>
+								<?php do_action( 'chrysotile_contact_form_fields' ); ?>
 								<p class="chrysotile-contacts-submit-wrap">
 									<button type="submit" class="chrysotile-contacts-submit"><?php esc_html_e( 'Отправить', 'chrysotile-child' ); ?></button>
 								</p>

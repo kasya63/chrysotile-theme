@@ -1458,8 +1458,8 @@ if ( ! function_exists( 'chrysotile_contact_send_to_telegram' ) ) {
 	 * @return array{ok: bool, reason: string, debug: string, telegram_message_id: int}
 	 */
 	function chrysotile_contact_send_to_telegram( $name, $phone, $email, $message ) {
-		$bot_token = trim( (string) apply_filters( 'chrysotile_contact_telegram_bot_token', '8722464547:AAGCyJOQRGkD-MNVIxJjyYX-hdM7WIlspFo' ) );
-		$chat_id   = trim( (string) apply_filters( 'chrysotile_contact_telegram_chat_id', '-1003999440290' ) );
+		$bot_token = trim( (string) apply_filters( 'chrysotile_contact_telegram_bot_token', defined( 'CHRYSOTILE_TG_BOT_TOKEN' ) ? CHRYSOTILE_TG_BOT_TOKEN : '' ) );
+		$chat_id   = trim( (string) apply_filters( 'chrysotile_contact_telegram_chat_id', defined( 'CHRYSOTILE_TG_CHAT_ID' ) ? CHRYSOTILE_TG_CHAT_ID : '' ) );
 
 		if ( '' === $bot_token || '' === $chat_id ) {
 			return array( 'ok' => false, 'reason' => 'telegram_config', 'debug' => 'Telegram token/chat_id missing', 'telegram_message_id' => 0 );
@@ -1908,7 +1908,21 @@ function chrysotile_child_transliterate_title_to_slug( $title ) {
 	$s = trim( (string) $s, '-' );
 	$s = preg_replace( '/-+/', '-', $s );
 
-	return is_string( $s ) ? $s : '';
+	if ( ! is_string( $s ) ) {
+		return '';
+	}
+
+	// Поле post_name в БД — varchar(200). Без обрезки длинные заголовки
+	// не сохраняются (ошибка БД, черновик не создаётся, предпросмотр 404).
+	// Обрезаем по границе слова с запасом под суффикс уникальности (-2, -3...).
+	$max = 180;
+	if ( strlen( $s ) > $max ) {
+		$cut = substr( $s, 0, $max );
+		$pos = strrpos( $cut, '-' );
+		$s   = trim( false !== $pos && $pos > 100 ? substr( $cut, 0, $pos ) : $cut, '-' );
+	}
+
+	return $s;
 }
 
 /**
